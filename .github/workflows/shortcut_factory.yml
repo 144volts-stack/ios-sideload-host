@@ -10,27 +10,118 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  build-shortcuts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Build shortcuts
-        run: python scripts/build_shortcuts.py
+      - name: Build .shortcut files from uploads
+        run: |
+          python3 << 'PY'
+          import os
+          import re
+          import plistlib
+          from pathlib import Path
+
+          ACTION_MAP = {
+              "text": "is.workflow.actions.gettext",
+              "choose from menu": "is.workflow.actions.choosefrommenu",
+              "url": "is.workflow.actions.url",
+              "get contents of url": "is.workflow.actions.downloadurl",
+              "extract archive": "is.workflow.actions.unzip",
+              "save file": "is.workflow.actions.documentpicker.save",
+              "show result": "is.workflow.actions.showresult",
+              "if": "is.workflow.actions.conditional",
+              "otherwise": "is.workflow.actions.conditional",
+              "end if": "is.workflow.actions.conditional",
+              "get file of type": "is.workflow.actions.documentpicker.open",
+              "select file": "is.workflow.actions.documentpicker.open",
+              "base64 encode": "is.workflow.actions.base64encode",
+              "dictionary": "is.workflow.actions.dictionary",
+              "quick look": "is.workflow.actions.previewdocument",
+              "open urls": "is.workflow.actions.openurl",
+              "end menu": "is.workflow.actions.choosefrommenu",
+          }
+
+          def normalize(name: str) -> str:
+              return re.sub(r'\s+', ' ', name.strip().lower())
+
+          uploads = Path("uploads")
+          out_dir = Path("processed/built_shortcuts")
+          out_dir.mkdir(parents=True, exist_ok=True)
+
+          for txt in uploads.glob("*.txt"):
+              content = txt.read_text(encoding="utf-8")
+              # Split on lines that are exactly ===
+              parts = re.split(r'^\s*===\s*$', content, flags=re.MULTILINE)
+              parts = [p.strip() for p in parts if p.strip()]
+
+              i = 0
+              while i < len(parts):
+                  # Expect name then actions until next block
+                  name = parts[i].splitlines()[0].strip() if parts[i] else "Unnamed"
+                  actions_block = parts[i] if i + 1 >= len(parts) else parts[i]
+                  # Better: treat consecutive non-=== as name + actions
+                  # Simple: if block has multiple lines, first line = name, rest = actions
+                  lines = [ln.strip() for ln in parts[i].splitlines() if ln.strip()]
+                  if not lines:
+                      i += 1
+                      continue
+                  shortcut_name = lines[0]
+                  action_lines = lines[1:] if len(lines) > 1 else []
+
+                  actions = []
+                  for act in action_lines:
+                      key = normalize(act)
+                      ident = ACTION_MAP.get(key, f"is.workflow.actions.{key.replace(' ', '')}")
+                      actions.append({
+                          "WFWorkflowActionIdentifier": ident,
+                          "WFWorkflowActionParameters": {
+                              "UUID": f"generated-{shortcut_name}-{len(actions)}"
+                          }
+                      })
+
+                  plist = {
+                      "WFWorkflowActions": actions,
+                      "WFWorkflowClientVersion": "900",
+                      "WFWorkflowMinimumClientVersion": 900,
+                      "WFWorkflowMinimumClientVersionString": "900",
+                      "WFWorkflowTypes": [],
+                      "WFWorkflowIcon": {
+                          "WFWorkflowIconStartColor": 4282601983,
+                          "WFWorkflowIconGlyphNumber": 59511
+                      },
+                      "WFWorkflowInputContentItemClasses": ["WFStringContentItem"],
+                      "WFWorkflowOutputContentItemClasses": []
+                  }
+
+                  safe_name = re.sub(r'[^\w\-_.]', '_', shortcut_name)
+                  out_path = out_dir / f"{safe_name}.shortcut"
+                  with open(out_path, "wb") as f:
+                      plistlib.dump(plist, f, fmt=plistlib.FMT_XML)
+                  print(f"Wrote {out_path}")
+                  i += 1
+
+          print("Done building shortcuts.")
+          PY
 
       - name: Commit and push built shortcuts
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add processed/
-          if git diff --cached --quiet; then
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add processed/built_shortcuts/
+          if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "Build shortcuts [skip ci]"
-            git pull --rebase origin main
-            git push origin HEAD:main
+            git commit -m "Build shortcuts from uploads [skip ci]"
+            git push
           fi

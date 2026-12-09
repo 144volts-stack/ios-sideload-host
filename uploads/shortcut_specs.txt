@@ -1,30 +1,68 @@
+===
 Phone_Live_Gobetween
-is.workflow.actions.getclipboard
-is.workflow.actions.gettext | WFTextActionText=ping
-is.workflow.actions.downloadurl | WFHTTPMethod=POST
-is.workflow.actions.showresult
+Text
+Text
+Choose from Menu
+URL
+Get Contents of URL
+Extract Archive
+Save File
+Show Result
+If
+Get File of Type
+Otherwise
+Select File
+End If
+Base64 Encode
+URL
+Dictionary
+Get Contents of URL
+Show Result
+URL
+Get Contents of URL
+Save File
+Quick Look
+URL
+Open URLs
+End Menu
 ===
 Bus_01_Ingest
-is.workflow.actions.getclipboard
-is.workflow.actions.setvariable | WFVariableName=ingest
-is.workflow.actions.downloadurl | WFHTTPMethod=POST
-is.workflow.actions.notification | WFNotificationActionBody=Ingest complete
+Text
+URL
+Get Contents of URL
+Save File
+Show Result
 ===
 Bus_02_Terminal
-is.workflow.actions.ask | WFAskActionPrompt=Command?
-is.workflow.actions.setvariable | WFVariableName=cmd
-is.workflow.actions.downloadurl | WFHTTPMethod=POST
-is.workflow.actions.showresult
-is.workflow.actions.setclipboard
+Text
+Choose from Menu
+URL
+Get Contents of URL
+Dictionary
+Show Result
+End Menu
 ===
 Bus_03_Purge
-is.workflow.actions.comment | WFCommentActionText=Purges the local bus queue
-is.workflow.actions.downloadurl | WFHTTPMethod=DELETE
-is.workflow.actions.deletevariable
-is.workflow.actions.notification | WFNotificationActionBody=Purge complete
+Text
+If
+Select File
+Otherwise
+Get File of Type
+End If
+Show Result
 ===
 Vault_Status_Probe
-is.workflow.actions.downloadurl | WFHTTPMethod=GET
-is.workflow.actions.getvariable | WFVariable=Contents of URL
-is.workflow.actions.showresult
-is.workflow.actions.notification | WFNotificationActionBody=Vault probe done
+URL
+Get Contents of URL
+Show Result
+===
+fn_Base64_Roundtrip
+Text
+Base64 Encode
+Show Result
+===
+fn_QuickLook_Save
+Text
+Save File
+Quick Look
+===
