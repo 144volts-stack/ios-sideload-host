@@ -1,0 +1,30 @@
+Phone_Live_Gobetween
+is.workflow.actions.getclipboard
+is.workflow.actions.gettext | WFTextActionText=ping
+is.workflow.actions.downloadurl | WFHTTPMethod=POST
+is.workflow.actions.showresult
+===
+Bus_01_Ingest
+is.workflow.actions.getclipboard
+is.workflow.actions.setvariable | WFVariableName=ingest
+is.workflow.actions.downloadurl | WFHTTPMethod=POST
+is.workflow.actions.notification | WFNotificationActionBody=Ingest complete
+===
+Bus_02_Terminal
+is.workflow.actions.ask | WFAskActionPrompt=Command?
+is.workflow.actions.setvariable | WFVariableName=cmd
+is.workflow.actions.downloadurl | WFHTTPMethod=POST
+is.workflow.actions.showresult
+is.workflow.actions.setclipboard
+===
+Bus_03_Purge
+is.workflow.actions.comment | WFCommentActionText=Purges the local bus queue
+is.workflow.actions.downloadurl | WFHTTPMethod=DELETE
+is.workflow.actions.deletevariable
+is.workflow.actions.notification | WFNotificationActionBody=Purge complete
+===
+Vault_Status_Probe
+is.workflow.actions.downloadurl | WFHTTPMethod=GET
+is.workflow.actions.getvariable | WFVariable=Contents of URL
+is.workflow.actions.showresult
+is.workflow.actions.notification | WFNotificationActionBody=Vault probe done

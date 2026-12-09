@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bot Terminal</title>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --mut:#8b949e; --acc:#2f81f7; --ok:#3fb950; --bad:#f85149; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:12px; padding-bottom:40px; background:var(--bg); color:var(--fg); font:16px/1.4 -apple-system,system-ui,sans-serif; }
+  h1 { font-size:22px; margin:4px 0 12px; }
+  h2 { font-size:15px; margin:0 0 10px; color:var(--mut); text-transform:uppercase; letter-spacing:.05em; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
+  label { display:block; font-size:13px; color:var(--mut); margin:8px 0 4px; }
+  input, textarea { width:100%; background:#0b0f14; color:var(--fg); border:1px solid var(--line); border-radius:10px; padding:12px; font:16px ui-monospace,Menlo,monospace; }
+  textarea { min-height:140px; resize:vertical; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  button { min-height:52px; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:#21262d; color:var(--fg); font-size:16px; font-weight:600; touch-action:manipulation; }
+  button:active { background:#30363d; }
+  button.primary { background:var(--acc); border-color:var(--acc); color:#fff; }
+  button.danger { background:#3b1219; border-color:var(--bad); color:#ffb3ad; }
+  #log { height:200px; overflow:auto; background:#0b0f14; border:1px solid var(--line); border-radius:10px; padding:10px; font:13px ui-monospace,Menlo,monospace; white-space:pre-wrap; }
+  .ok { color:var(--ok); } .err { color:var(--bad); } .mut { color:var(--mut); }
+  ul { list-style:none; padding:0; margin:10px 0 0; }
+  li a { display:block; padding:14px 10px; border-bottom:1px solid var(--line); color:var(--acc); text-decoration:none; }
+</style>
+</head>
+<body>
+<h1>Bot Terminal</h1>
+
+<section>
+  <h2>Settings (saved on this device only)</h2>
+  <label for="token">GitHub token</label>
+  <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_... / github_pat_...">
+  <label for="owner">Owner</label>
+  <input id="owner" autocapitalize="off" spellcheck="false" placeholder="owner">
+  <label for="repo">Repo</label>
+  <input id="repo" autocapitalize="off" spellcheck="false" placeholder="repo">
+  <label for="branch">Branch</label>
+  <input id="branch" autocapitalize="off" spellcheck="false" placeholder="main">
+  <label for="endpoint">Local endpoint URL</label>
+  <input id="endpoint" autocapitalize="off" spellcheck="false" placeholder="/">
+  <div class="grid" style="margin-top:12px">
+    <button class="primary" id="saveBtn">Save settings</button>
+    <button class="danger" id="clearBtn">Clear token</button>
+  </div>
+</section>
+
+<section>
+  <h2>Run shortcuts</h2>
+  <div class="grid" id="shortcutBtns"></div>
+</section>
+
+<section>
+  <h2>Local endpoint</h2>
+  <label for="json">JSON body</label>
+  <textarea id="json" spellcheck="false">{"ping": true}</textarea>
+  <div class="grid" style="margin-top:12px">
+    <button class="primary" id="postBtn">POST</button>
+    <button class="danger" id="deleteBtn">DELETE</button>
+  </div>
+</section>
+
+<section>
+  <h2>GitHub: shortcut specs</h2>
+  <div class="grid" style="margin-bottom:12px">
+    <button id="pullBtn">Pull specs + list builds</button>
+    <button class="primary" id="pushBtn">Push specs</button>
+  </div>
+  <label for="specs">uploads/shortcut_specs.txt</label>
+  <textarea id="specs" spellcheck="false" style="min-height:260px"></textarea>
+  <h2 style="margin-top:14px">Built shortcuts</h2>
+  <ul id="built"><li class="mut">Press Pull to list processed/built_shortcuts</li></ul>
+</section>
+
+<section>
+  <h2>Log</h2>
+  <div id="log"></div>
+  <button id="clearLog" style="margin-top:10px;width:100%">Clear log</button>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  var NAMES = ["Phone_Live_Gobetween","Bus_01_Ingest","Bus_02_Terminal","Bus_03_Purge","Vault_Status_Probe"];
+  var SPECS_PATH = "uploads/shortcut_specs.txt";
+  var BUILT_DIR = "processed/built_shortcuts";
+  var KEYS = ["token","owner","repo","branch","endpoint"];
+  var DEFAULTS = { branch: "main", endpoint: "/" };
+  var specSha = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function log(msg, cls) {
+    var d = document.createElement("div");
+    if (cls) d.className = cls;
+    d.textContent = new Date().toLocaleTimeString() + "  " + msg;
+    $("log").appendChild(d);
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+  function loadSettings() {
+    KEYS.forEach(function (k) {
+      var v = localStorage.getItem("bt_" + k);
+      $(k).value = v !== null ? v : (DEFAULTS[k] || "");
+    });
+  }
+  function saveSettings() {
+    KEYS.forEach(function (k) { localStorage.setItem("bt_" + k, $(k).value.trim()); });
+    log("Settings saved", "ok");
+  }
+  function cfg() {
+    return {
+      token: $("token").value.trim(), owner: $("owner").value.trim(), repo: $("repo").value.trim(),
+      branch: $("branch").value.trim() || "main", endpoint: $("endpoint").value.trim() || "/"
+    };
+  }
+  function b64enc(str) {
+    var bytes = new TextEncoder().encode(str), bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64dec(b64) {
+    var bin = atob(b64.replace(/\n/g, "")), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function gh(method, path, body) {
+    var c = cfg();
+    if (!c.token || !c.owner || !c.repo) return Promise.reject(new Error("Set token, owner and repo first"));
+    var opts = { method: method, headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + c.token, "X-GitHub-Api-Version": "2022-11-28" } };
+    if (body) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    return fetch("https://api.github.com/repos/" + encodeURIComponent(c.owner) + "/" + encodeURIComponent(c.repo) + "/contents/" + path + (method === "GET" ? "?ref=" + encodeURIComponent(c.branch) : ""), opts)
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error("HTTP " + r.status + ": " + (j.message || "request failed"));
+          return j;
+        });
+      });
+  }
+
+  function runShortcut(name) {
+    var base = location.href.split("#")[0];
+    var url = "shortcuts://x-callback-url/run-shortcut?name=" + encodeURIComponent(name) +
+      "&x-success=" + encodeURIComponent(base + "#success=" + name) +
+      "&x-error=" + encodeURIComponent(base + "#error=" + name);
+    log("Running shortcut: " + name);
+    location.href = url;
+  }
+  function checkHash() {
+    var h = location.hash.slice(1);
+    if (!h) return;
+    if (h.indexOf("success=") === 0) log("Shortcut finished: " + decodeURIComponent(h.slice(8)), "ok");
+    else if (h.indexOf("error=") === 0) log("Shortcut failed: " + decodeURIComponent(h.slice(6)), "err");
+  }
+
+  function callLocal(method) {
+    var c = cfg(), body = $("json").value;
+    var opts = { method: method, headers: { "Content-Type": "application/json" } };
+    if (method === "POST") {
+      try { JSON.parse(body); } catch (e) { log("Invalid JSON: " + e.message, "err"); return; }
+      opts.body = body;
+    } else if (body.trim()) {
+      try { JSON.parse(body); opts.body = body; } catch (e) { log("Invalid JSON: " + e.message, "err"); return; }
+    }
+    log(method + " " + c.endpoint);
+    fetch(c.endpoint, opts).then(function (r) {
+      return r.text().then(function (t) { log("HTTP " + r.status + " " + t.slice(0, 500), r.ok ? "ok" : "err"); });
+    }).catch(function (e) { log(method + " failed: " + e.message, "err"); });
+  }
+
+  function pull() {
+    log("Pulling " + SPECS_PATH + " ...");
+    gh("GET", SPECS_PATH).then(function (j) {
+      specSha = j.sha;
+      $("specs").value = b64dec(j.content);
+      log("Specs loaded (sha " + j.sha.slice(0, 7) + ")", "ok");
+    }).catch(function (e) { log("Pull specs failed: " + e.message, "err"); });
+    gh("GET", BUILT_DIR).then(function (list) {
+      var ul = $("built"); ul.innerHTML = "";
+      var files = list.filter(function (f) { return f.type === "file" && /\.shortcut$/.test(f.name); });
+      if (!files.length) { ul.innerHTML = '<li class="mut">No built shortcuts yet</li>'; return; }
+      files.forEach(function (f) {
+        var li = document.createElement("li"), a = document.createElement("a");
+        a.textContent = "Download " + f.name; a.href = f.download_url; a.download = f.name;
+        li.appendChild(a); ul.appendChild(li);
+      });
+      log("Found " + files.length + " built shortcut(s)", "ok");
+    }).catch(function (e) { log("List builds failed: " + e.message, "err"); });
+  }
+
+  function push() {
+    var c = cfg();
+    var go = function (sha) {
+      var body = { message: "Update shortcut specs from Bot Terminal", content: b64enc($("specs").value), branch: c.branch };
+      if (sha) body.sha = sha;
+      return gh("PUT", SPECS_PATH, body).then(function (j) {
+        specSha = j.content.sha;
+        log("Pushed specs, commit " + j.commit.sha.slice(0, 7) + ". Workflow will rebuild shortcuts.", "ok");
+      });
+    };
+    log("Pushing " + SPECS_PATH + " ...");
+    // fetch the current sha first so we never push with a stale one
+    gh("GET", SPECS_PATH).then(function (j) { return go(j.sha); }, function (e) {
+      if (/404/.test(e.message)) return go(null);
+      throw e;
+    }).catch(function (e) { log("Push failed: " + e.message, "err"); });
+  }
+
+  NAMES.forEach(function (n) {
+    var b = document.createElement("button");
+    b.textContent = n;
+    b.addEventListener("click", function () { runShortcut(n); });
+    $("shortcutBtns").appendChild(b);
+  });
+  $("saveBtn").addEventListener("click", saveSettings);
+  $("clearBtn").addEventListener("click", function () { localStorage.removeItem("bt_token"); $("token").value = ""; log("Token cleared", "ok"); });
+  $("postBtn").addEventListener("click", function () { callLocal("POST"); });
+  $("deleteBtn").addEventListener("click", function () { callLocal("DELETE"); });
+  $("pullBtn").addEventListener("click", pull);
+  $("pushBtn").addEventListener("click", push);
+  $("clearLog").addEventListener("click", function () { $("log").innerHTML = ""; });
+  loadSettings();
+  checkHash();
+  log("Ready", "mut");
+})();
+</script>
+</body>
+</html>
