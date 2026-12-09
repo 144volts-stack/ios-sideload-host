@@ -6,22 +6,20 @@
 	<array>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.getclipboard</string>
+			<string>is.workflow.actions.gettext</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>E278C134-BFBE-58D9-B164-32317CD1C946</string>
+				<string>generated-Bus_01_Ingest-0</string>
 			</dict>
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.setvariable</string>
+			<string>is.workflow.actions.url</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>B475B847-B7CE-5142-8FCA-949DDDD98F1D</string>
-				<key>WFVariableName</key>
-				<string>ingest</string>
+				<string>generated-Bus_01_Ingest-1</string>
 			</dict>
 		</dict>
 		<dict>
@@ -30,20 +28,25 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>D23E46F8-9ED5-55A0-BB92-59A47051A9B2</string>
-				<key>WFHTTPMethod</key>
-				<string>POST</string>
+				<string>generated-Bus_01_Ingest-2</string>
 			</dict>
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.notification</string>
+			<string>is.workflow.actions.documentpicker.save</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>A2066397-0B9E-5227-8D28-FACA99A7864E</string>
-				<key>WFNotificationActionBody</key>
-				<string>Ingest complete</string>
+				<string>generated-Bus_01_Ingest-3</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.showresult</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>generated-Bus_01_Ingest-4</string>
 			</dict>
 		</dict>
 	</array>
@@ -54,15 +57,11 @@
 		<key>WFWorkflowIconGlyphNumber</key>
 		<integer>59511</integer>
 		<key>WFWorkflowIconStartColor</key>
-		<integer>431817727</integer>
+		<integer>4282601983</integer>
 	</dict>
-	<key>WFWorkflowImportQuestions</key>
-	<array/>
 	<key>WFWorkflowInputContentItemClasses</key>
 	<array>
 		<string>WFStringContentItem</string>
-		<string>WFURLContentItem</string>
-		<string>WFGenericFileContentItem</string>
 	</array>
 	<key>WFWorkflowMinimumClientVersion</key>
 	<integer>900</integer>

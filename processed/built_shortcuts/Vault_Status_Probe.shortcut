@@ -6,24 +6,20 @@
 	<array>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.downloadurl</string>
+			<string>is.workflow.actions.url</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>D0079908-CFA1-506E-A59C-9EDEB59CD7EB</string>
-				<key>WFHTTPMethod</key>
-				<string>GET</string>
+				<string>generated-Vault_Status_Probe-0</string>
 			</dict>
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.getvariable</string>
+			<string>is.workflow.actions.downloadurl</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>4F011EC1-3D1C-5005-9CC6-D6044323646B</string>
-				<key>WFVariable</key>
-				<string>Contents of URL</string>
+				<string>generated-Vault_Status_Probe-1</string>
 			</dict>
 		</dict>
 		<dict>
@@ -32,18 +28,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>50CF1751-EC5C-5CFC-9076-65B533447758</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.notification</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>UUID</key>
-				<string>45943FBE-1B33-502A-A4D7-02C48C7CE602</string>
-				<key>WFNotificationActionBody</key>
-				<string>Vault probe done</string>
+				<string>generated-Vault_Status_Probe-2</string>
 			</dict>
 		</dict>
 	</array>
@@ -54,15 +39,11 @@
 		<key>WFWorkflowIconGlyphNumber</key>
 		<integer>59511</integer>
 		<key>WFWorkflowIconStartColor</key>
-		<integer>431817727</integer>
+		<integer>4282601983</integer>
 	</dict>
-	<key>WFWorkflowImportQuestions</key>
-	<array/>
 	<key>WFWorkflowInputContentItemClasses</key>
 	<array>
 		<string>WFStringContentItem</string>
-		<string>WFURLContentItem</string>
-		<string>WFGenericFileContentItem</string>
 	</array>
 	<key>WFWorkflowMinimumClientVersion</key>
 	<integer>900</integer>

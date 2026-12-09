@@ -6,44 +6,65 @@
 	<array>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.comment</string>
+			<string>is.workflow.actions.gettext</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>24C9231A-B20D-56E4-850A-C6755B678B7E</string>
-				<key>WFCommentActionText</key>
-				<string>Purges the local bus queue</string>
+				<string>generated-Bus_03_Purge-0</string>
 			</dict>
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.downloadurl</string>
+			<string>is.workflow.actions.conditional</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>7F32447B-6425-57E0-B8BA-20B68EA55A35</string>
-				<key>WFHTTPMethod</key>
-				<string>DELETE</string>
+				<string>generated-Bus_03_Purge-1</string>
 			</dict>
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.deletevariable</string>
+			<string>is.workflow.actions.documentpicker.open</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>EB986DB5-0DE2-58E1-B0C2-1F43A63F608C</string>
+				<string>generated-Bus_03_Purge-2</string>
 			</dict>
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.notification</string>
+			<string>is.workflow.actions.conditional</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>C6623063-7B38-5933-9AD1-1E497F874E3D</string>
-				<key>WFNotificationActionBody</key>
-				<string>Purge complete</string>
+				<string>generated-Bus_03_Purge-3</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.documentpicker.open</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>generated-Bus_03_Purge-4</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>generated-Bus_03_Purge-5</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.showresult</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>generated-Bus_03_Purge-6</string>
 			</dict>
 		</dict>
 	</array>
@@ -54,15 +75,11 @@
 		<key>WFWorkflowIconGlyphNumber</key>
 		<integer>59511</integer>
 		<key>WFWorkflowIconStartColor</key>
-		<integer>431817727</integer>
+		<integer>4282601983</integer>
 	</dict>
-	<key>WFWorkflowImportQuestions</key>
-	<array/>
 	<key>WFWorkflowInputContentItemClasses</key>
 	<array>
 		<string>WFStringContentItem</string>
-		<string>WFURLContentItem</string>
-		<string>WFGenericFileContentItem</string>
 	</array>
 	<key>WFWorkflowMinimumClientVersion</key>
 	<integer>900</integer>

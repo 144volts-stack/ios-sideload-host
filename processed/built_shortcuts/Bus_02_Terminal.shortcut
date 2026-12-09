@@ -6,24 +6,29 @@
 	<array>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.ask</string>
+			<string>is.workflow.actions.gettext</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>4A431A54-C5C3-5D49-8758-D32CDFAEDE2F</string>
-				<key>WFAskActionPrompt</key>
-				<string>Command?</string>
+				<string>generated-Bus_02_Terminal-0</string>
 			</dict>
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.setvariable</string>
+			<string>is.workflow.actions.choosefrommenu</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>AF86D057-4222-5CA0-9DA0-D06A03D0E55B</string>
-				<key>WFVariableName</key>
-				<string>cmd</string>
+				<string>generated-Bus_02_Terminal-1</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.url</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>generated-Bus_02_Terminal-2</string>
 			</dict>
 		</dict>
 		<dict>
@@ -32,9 +37,16 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>D23E46F8-9ED5-55A0-BB92-59A47051A9B2</string>
-				<key>WFHTTPMethod</key>
-				<string>POST</string>
+				<string>generated-Bus_02_Terminal-3</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.dictionary</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>generated-Bus_02_Terminal-4</string>
 			</dict>
 		</dict>
 		<dict>
@@ -43,16 +55,16 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>50CF1751-EC5C-5CFC-9076-65B533447758</string>
+				<string>generated-Bus_02_Terminal-5</string>
 			</dict>
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.setclipboard</string>
+			<string>is.workflow.actions.choosefrommenu</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>08F8E6EE-F053-5829-8DB3-FD7BA1F35C14</string>
+				<string>generated-Bus_02_Terminal-6</string>
 			</dict>
 		</dict>
 	</array>
@@ -63,15 +75,11 @@
 		<key>WFWorkflowIconGlyphNumber</key>
 		<integer>59511</integer>
 		<key>WFWorkflowIconStartColor</key>
-		<integer>431817727</integer>
+		<integer>4282601983</integer>
 	</dict>
-	<key>WFWorkflowImportQuestions</key>
-	<array/>
 	<key>WFWorkflowInputContentItemClasses</key>
 	<array>
 		<string>WFStringContentItem</string>
-		<string>WFURLContentItem</string>
-		<string>WFGenericFileContentItem</string>
 	</array>
 	<key>WFWorkflowMinimumClientVersion</key>
 	<integer>900</integer>
